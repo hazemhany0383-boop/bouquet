@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بوكيه البكسل</title>
+<meta name="claude:search" content="بوكيه ورد ثلاثي الأبعاد بأسلوب Pixel Art من آلاف المكعبات الصغيرة، مع بتلات متطايرة وإضاءة سينمائية. يمكن تدوير المشهد بالماوس أو اللمس، وتحته كود يُكتب تدريجياً. 3D voxel flower bouquet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0d0718;--ink:#f6ecff;--mute:#a996c4;--line:#3a2a55;--panel:#120b20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;height:68vh;min-height:420px;background:radial-gradient(ellipse at 50% 42%,#5b2a6e 0%,#24113f 42%,#0d0718 78%);overflow:hidden}
+#stage canvas{display:block;touch-action:none}
+header{position:absolute;top:16px;inset-inline:18px;pointer-events:none}
+h1{margin:0;font-size:clamp(20px,4vw,30px)}
+header p{margin:2px 0;color:var(--mute);font-size:13px}
+nav{position:absolute;bottom:14px;inset-inline:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-size:13px;color:var(--ink);background:#ffffff14;border:1px solid #ffffff2e;border-radius:99px;padding:7px 16px;cursor:pointer;backdrop-filter:blur(8px)}
+button:hover,button:focus-visible{background:#ff7ab84d}
+#env{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at center,#4a2260,#0d0718 75%);border:0;border-radius:0;width:100%;transition:opacity .7s .7s,visibility 0s 1.4s}
+#env:hover,#env:focus-visible{background:radial-gradient(ellipse at center,#56286e,#0d0718 75%)}
+#env.open{opacity:0;visibility:hidden}
+.envelope{position:relative;width:min(300px,76vw);aspect-ratio:3/2;background:#e9a9bd;border-radius:10px;box-shadow:0 24px 60px #0009;perspective:800px}
+.envelope:after{content:"";position:absolute;inset:0;background:#f6c3d2;border-radius:0 0 10px 10px;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.flap{position:absolute;inset:0 0 40%;background:#ffd6e1;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s;z-index:1}
+#env.open .flap{transform:rotateX(180deg)}
+.seal{position:absolute;z-index:2;left:50%;top:60%;translate:-50% -50%;font-size:44px;color:#d40f2c;transition:opacity .3s}
+#env.open .seal{opacity:0}
+#env b{font-size:clamp(28px,7vw,40px);text-shadow:0 0 18px #ff4f87}
+#env small{font-size:14px;color:var(--mute)}
+#note{position:absolute;z-index:3;top:128px;left:50%;translate:-50% 0;width:min(420px,90%);text-align:center;background:#fff4f7;color:#4a1030;border-radius:16px;padding:10px 14px;font-size:16px;font-weight:700;line-height:1.6;box-shadow:0 10px 40px #000a;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;cursor:pointer}
+#note.show{opacity:1;visibility:visible}
+@media (max-width:480px){nav{gap:5px}nav button{font-size:12px;padding:6px 9px}}
+#err{position:absolute;inset:40% 20px auto;text-align:center}
+#love{position:absolute;top:82px;inset-inline:12px;display:flex;justify-content:center;align-items:center;gap:12px;font-size:clamp(26px,6vw,44px);font-weight:700;text-shadow:0 0 18px #ff4f87,0 2px 8px #000;pointer-events:none;opacity:0;transform:translateY(-12px);transition:opacity 1.2s,transform 1.2s}
+#love.show{opacity:1;transform:none}
+#love svg{width:1em;height:1em;fill:#e8112d;filter:drop-shadow(0 0 10px #ff1f3d);animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.15)}60%{transform:scale(1)}}
+</style>
+<main id="stage">
+<header><h1>بوكيه البكسل</h1><p><span id="count">…</span> مكعب · دوسي على أي وردة، واسحبي عشان تلفّي</p></header>
+<div id="err"></div>
+<button id="env"><span class="envelope"><span class="flap"></span><span class="seal">♥</span></span><b>إلى بسبوستي</b><small>دوسي على الظرف عشان تفتحيه</small></button>
+<div id="note" role="status"></div>
+<div id="love"><span>بحبك إلى الأبد</span><svg viewBox="0 0 24 24" aria-label="قلب أحمر"><path d="M12 21C5 15.5 2 12 2 8.2 2 5.3 4.3 3 7.1 3c2 0 3.8 1.100 4.900 2.900C13.100 4.100 14.900 3 16.900 3 19.700 3 22 5.300 22 8.200 22 12 19 15.500 12 21z"/></svg></div>
+<nav>
+<button id="spin">إيقاف الدوران</button>
+<button id="burst">انثر البتلات</button>
+<button id="msg">رسالة</button>
+<button id="replay">ابنِ البوكيه من جديد</button>
+</nav>
+</main>
+<style>
+#code{background:var(--panel);border-top:1px solid var(--line);direction:ltr;text-align:left}
+#code div{display:flex;justify-content:space-between;padding:8px 18px;border-bottom:1px solid var(--line);color:var(--mute);font:12px ui-monospace,monospace}
+pre{margin:0;padding:14px 18px 28px;height:270px;overflow:auto;font:13px/1.7 ui-monospace,"Cascadia Code",Consolas,monospace;color:#e6dcff;white-space:pre}
+.k{color:#ff8ec7}.n{color:#ffd47a}.c{color:#7d6b9c}.s{color:#9ee6b0}
+#cur{display:inline-block;width:8px;height:15px;background:#ff8ec7;vertical-align:-2px;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+</style>
+<section id="code">
+<div><span>bouquet.js</span><span id="ln">line 1</span></div>
+<pre><code id="typed"></code><span id="cur"></span></pre>
+</section>
+
+<script>
+// Typing panel (independent of WebGL)
+(function(){
+const src=`// 1. مشهد وكاميرا تدور حول المجسم
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.autoRotate = true;
+
+// 2. كل بكسل = مكعب في شبكة، بدون تكرار
+const grid = new Map();
+function voxel(p, color) {
+  const x = Math.round(p.x / SIZE);
+  const y = Math.round(p.y / SIZE);
+  const z = Math.round(p.z / SIZE);
+  grid.set(x + "," + y + "," + z, { x, y, z, color });
+}
+
+// 3. الوردة: طبقات بتلات ملفوفة
+for (let layer = 0; layer < 5; layer++) {
+  const radius = 0.22 + layer * 0.19;
+  const height = 0.55 - layer * 0.11;
+  for (let a = 0; a < Math.PI * 2; a += 0.05) {
+    const wave = Math.sin(a * 3 + layer * 2);
+    for (let t = 0; t < 1; t += 0.2) {
+      const r = radius * (0.75 + 0.25 * t) + wave * 0.05;
+      voxel(local(Math.cos(a) * r, height * t, Math.sin(a) * r), shade);
+    }
+  }
+}
+
+// 4. آلاف المكعبات في draw call واحد
+const cubes = new THREE.InstancedMesh(box, material, grid.size);
+
+// 5. إضاءة سينمائية: أساسية + حواف ملونة
+const key = new THREE.DirectionalLight("#fff0dd", 2.2);
+const rimPink = new THREE.PointLight("#ff4fa3", 60);
+const rimBlue = new THREE.PointLight("#4fb4ff", 50);
+
+// 6. البتلات تتطاير مع الريح
+function animate(time) {
+  for (const p of petals) {
+    p.y -= p.speed * dt;
+    p.x += Math.sin(time + p.phase) * 0.6 * dt;
+    if (p.y < -5) p.y = 7;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}`;
+const out=document.getElementById('typed'),pre=out.parentNode,ln=document.getElementById('ln');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const paint=s=>esc(s).replace(/(\/\/.*)|("[^"\n]*")|\b(const|let|for|function|new|if|return|of|true)\b|\b(\d+(?:\.\d+)?)\b/g,
+ (m,c,s,k,n)=>`<span class="${c?'c':s?'s':k?'k':'n'}">${m}</span>`);
+let i=0;
+function step(){
+ i=Math.min(src.length,i+2);
+ const t=src.slice(0,i);out.innerHTML=paint(t);
+ ln.textContent='line '+t.split('\n').length;
+ pre.scrollTop=pre.scrollHeight;
+ if(i<src.length)setTimeout(step,28);else setTimeout(()=>{i=0;step()},6000);
+}
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){out.innerHTML=paint(src)}else step();
+})();
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const stage=document.getElementById('stage');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}
+catch(e){document.getElementById('err').textContent='المتصفح لا يدعم WebGL، جرّب متصفحاً آخر.';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+stage.prepend(renderer.domElement);
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(40,1,.1,200);
+camera.position.set(0,8.4,20.3);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,1.4,0);controls.enableDamping=true;controls.enablePan=false;
+controls.minDistance=8;controls.maxDistance=30;controls.maxPolarAngle=Math.PI*.62;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+controls.autoRotate=!still;controls.autoRotateSpeed=1.1;
+
+// seeded random
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const S=.14;
+const grid=new Map();
+function voxel(p,color){
+ const x=Math.round(p.x/S),y=Math.round(p.y/S),z=Math.round(p.z/S);
+ grid.set(x+','+y+','+z,{x,y,z,color});
+}
+const pick=a=>a[Math.floor(rnd()*a.length)];
+
+// flower head frame: up axis = dir
+function frame(c,dir){
+ const q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),dir.clone().normalize());
+ return (x,y,z)=>V(x,y,z).applyQuaternion(q).add(c);
+}
+function rose(L,pal){
+ for(let layer=0;layer<5;layer++){
+  const R=.17+layer*.19,H=.6-layer*.09;
+  for(let a=0;a<Math.PI*2;a+=.07){
+   const w=Math.sin(a*3+layer*2.1);
+   for(let t=0;t<=1;t+=.16){
+    const r=R*(.75+.25*t)+w*.05;
+    voxel(L(Math.cos(a)*r,H*t*(1+.18*w)-.05,Math.sin(a)*r),t>.8?pal[2]:(layer<2?pal[0]:pal[1]));
+   }
+  }
+ }
+ for(let r=0;r<.95;r+=.08)for(let a=0;a<6.3;a+=.1)voxel(L(Math.cos(a)*r,-.1,Math.sin(a)*r),pal[0]);
+}
+function daisy(L,petal,heart){
+ for(let k=0;k<10;k++){
+  const a=k/10*Math.PI*2;
+  for(let r=.2;r<1;r+=.06){
+   const w=.17*Math.sin(Math.PI*Math.min(1,r*.95));
+   for(let s=-w;s<=w;s+=.07)
+    voxel(L(Math.cos(a)*r-Math.sin(a)*s,r*r*.22,Math.sin(a)*r+Math.cos(a)*s),petal);
+  }
+ }
+ for(let r=0;r<.3;r+=.07)for(let a=0;a<6.3;a+=.2)voxel(L(Math.cos(a)*r,.16-r*r,Math.sin(a)*r),heart);
+}
+function tulip(L,pal){
+ for(let t=0;t<=1;t+=.07){
+  const R=.55*Math.sin(.35+t*2.1);
+  for(let a=0;a<Math.PI*2;a+=.09){
+   const top=.95+.3*Math.abs(Math.cos(a*1.5));
+   voxel(L(Math.cos(a)*R,t*top,Math.sin(a)*R),Math.cos(a*3)>.3?pal[1]:pal[0]);
+  }
+ }
+}
+function line(a,b,bend,color){
+ const mid=a.clone().lerp(b,.5).add(bend);
+ const curve=new THREE.QuadraticBezierCurve3(a,mid,b);
+ curve.getPoints(90).forEach(p=>voxel(p,color));
+}
+
+const heads=[
+ ['rose', V(0,3.6,.2),   ['#8f0f3c','#d81e5b','#ff5c8d']],
+ ['rose', V(-2.1,2.8,.9),['#c4376b','#ff74a6','#ffb3cf']],
+ ['rose', V(2.2,2.9,.6), ['#b02a1c','#ee4b2b','#ff8a65']],
+ ['rose', V(.6,2.2,2.1), ['#c98a9a','#ffd1dc','#fff0f3']],
+ ['rose', V(-.9,3.0,-1.8),['#6a2c91','#9b4dca','#c98cf0']],
+ ['daisy',V(-1.3,2.1,2.0),'#fff6e9','#ffc233'],
+ ['daisy',V(2.1,2.2,-1.3),'#fff6e9','#ff9f1c'],
+ ['daisy',V(-2.6,2.0,-.8),'#b9d8ff','#ffd34d'],
+ ['tulip',V(1.3,3.5,-.8),['#f08c00','#ffc43d']],
+ ['tulip',V(-1.4,3.9,-.2),['#e0456f','#ff8fab']],
+ ['daisy',V(2.7,1.7,1.3),'#ffc2e2','#ffd34d']
+];
+const base=V(0,-2.2,0),greens=['#1f6b45','#2e8b57','#4caf6e'];
+heads.forEach(([type,c,p1,p2])=>{
+ const dir=c.clone().sub(V(0,.2,0)).normalize().lerp(V(0,1,0),.25);
+ line(base,c,V(c.x*-.15,0,c.z*-.15),'#2e7d4f');
+ line(V(0,-4.4,0),base,V(rnd()-.5,0,rnd()-.5),'#256b42');
+ const L=frame(c,dir);
+ type==='rose'?rose(L,p1):type==='tulip'?tulip(L,p1):daisy(L,p1,p2);
+});
+// leaves
+for(let i=0;i<20;i++){
+ const a=i/20*Math.PI*2+rnd()*.3,R=2+rnd()*1.1,y=1+rnd()*1.4;
+ const tip=V(Math.cos(a)*R,y,Math.sin(a)*R),root=V(Math.cos(a)*.5,y-1.3,Math.sin(a)*.5);
+ const side=V(-Math.sin(a),0,Math.cos(a)),col=pick(greens);
+ for(let t=0;t<=1;t+=.035){
+  const m=root.clone().lerp(tip,t);m.y+=Math.sin(t*Math.PI)*.35;
+  const w=.38*Math.sin(t*Math.PI);
+  for(let s=-w;s<=w;s+=.09)voxel(m.clone().addScaledVector(side,s),Math.abs(s)<.05?'#7fd492':col);
+ }
+}
+// baby's breath
+for(let i=0;i<60;i++){
+ const a=rnd()*6.283,R=1+rnd()*2.2,c=V(Math.cos(a)*R,2+rnd()*2.4-R*.25,Math.sin(a)*R);
+ line(base,c,V(0,.3,0),'#3f7f55');
+ [[0,0,0],[S,0,0],[-S,0,0],[0,S,0],[0,0,S]].forEach(o=>voxel(c.clone().add(V(...o)),pick(['#ffffff','#ffe9f4','#e8dcff'])));
+}
+// wrapping paper
+for(let y=-3.7;y<=1.5;y+=S*.75){
+ const k=(y+3.7)/5.2;
+ for(let a=0;a<Math.PI*2;a+=.028){
+  const front=Math.max(0,Math.sin(a));           // V opening facing camera
+  const limit=1.5-front**3*1.7+Math.abs(Math.sin(a*4))*.25-.25;
+  if(y>limit)continue;
+  const r=.5+k*1.85+Math.sin(a*9)*.05;
+  const edge=y>limit-.18;
+  voxel(V(Math.cos(a)*r,y,Math.sin(a)*r),edge?'#fff2d6':(Math.floor(a*4.5)%2?'#d9a77c':'#c8946b'));
+ }
+}
+// ribbon and bow
+for(let y=-2.55;y<=-2.05;y+=S*.7)for(let a=0;a<6.3;a+=.03){
+ const r=.5+(y+3.7)/5.2*1.85+.17;voxel(V(Math.cos(a)*r,y,Math.sin(a)*r),'#e0245e');
+}
+const bz=1.14;
+for(const s of[-1,1]){
+ for(let t=0;t<6.3;t+=.05)for(let w=0;w<.25;w+=.08)
+  voxel(V(s*(.5+Math.cos(t)*(.5-w*.5)),-2.3+Math.sin(t)*(.32-w*.5)+s*Math.cos(t)*.08,bz),'#ff4f87');
+ line(V(0,-2.35,bz),V(s*.8,-3.6,bz+.1),V(s*.2,0,.2),'#e0245e');
+}
+for(let x=-.2;x<=.2;x+=S)for(let y=-.2;y<=.2;y+=S)voxel(V(x,-2.3+y,bz+S),'#ff8fb3');
+
+const cubesData=[...grid.values()];
+const n=cubesData.length;
+document.getElementById('count').textContent=n.toLocaleString('en');
+const box=new THREE.BoxGeometry(S*.94,S*.94,S*.94);
+const cubes=new THREE.InstancedMesh(box,new THREE.MeshStandardMaterial({roughness:.55,metalness:.05}),n);
+cubes.castShadow=cubes.receiveShadow=true;cubes.frustumCulled=false;
+const col=new THREE.Color(),dummy=new THREE.Object3D();
+cubesData.forEach((v,i)=>{
+ col.set(v.color).offsetHSL(0,0,(rnd()-.5)*.06);cubes.setColorAt(i,col);
+ v.to=V(v.x*S,v.y*S,v.z*S);
+ v.from=V((rnd()-.5)*3,-1+rnd()*3,(rnd()-.5)*3);
+ v.delay=(v.to.y+4.4)/9*1.8+rnd()*.5;
+});
+const bouquet=new THREE.Group();bouquet.add(cubes);scene.add(bouquet);
+
+function assemble(t){
+ let done=true;
+ cubesData.forEach((v,i)=>{
+  let k=Math.min(1,Math.max(0,(t-v.delay)/1.1));if(k<1)done=false;
+  const e=1-(1-k)**3;
+  dummy.position.lerpVectors(v.from,v.to,e);
+  dummy.scale.setScalar(k===0?0:.35+.65*e);dummy.updateMatrix();
+  cubes.setMatrixAt(i,dummy.matrix);
+ });
+ cubes.instanceMatrix.needsUpdate=true;return done;
+}
+
+// lights
+scene.add(new THREE.HemisphereLight('#cdb8ff','#2a1030',1.1));
+const key=new THREE.DirectionalLight('#fff0dd',2.3);key.position.set(5,10,7);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8});
+key.shadow.bias=-.0005;scene.add(key);
+const pl=(c,i,x,y,z)=>{const l=new THREE.PointLight(c,i);l.position.set(x,y,z);scene.add(l)};
+pl('#ff4fa3',80,-6,3,-4);pl('#4fb4ff',70,6,1,-5);pl('#ffb36b',20,0,-2,6);
+
+// floor glow + pedestal
+const floor=new THREE.Mesh(new THREE.CircleGeometry(6,64),new THREE.ShadowMaterial({opacity:.35}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-4.5;floor.receiveShadow=true;scene.add(floor);
+for(const [r,o] of[[3.2,.5],[4.6,.22]]){
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.025,6,96),new THREE.MeshBasicMaterial({color:'#ff7ab8',transparent:true,opacity:o}));
+ ring.rotation.x=Math.PI/2;ring.position.y=-4.48;scene.add(ring);
+}
+
+// bokeh
+const dc=document.createElement('canvas');dc.width=dc.height=64;
+const g=dc.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');
+g.fillStyle=gr;g.fillRect(0,0,64,64);
+const dot=new THREE.CanvasTexture(dc),stars=[];
+for(const [count,size,color] of[[260,.14,'#ffe4f5'],[45,.9,'#ff7ab8'],[35,.8,'#6fb8ff']]){
+ const p=[];for(let i=0;i<count;i++){const a=rnd()*6.283,R=11+rnd()*22;p.push(Math.cos(a)*R,-7+rnd()*24,Math.sin(a)*R)}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({map:dot,color,size,transparent:true,opacity:size>.5?.35:.8,depthWrite:false,blending:THREE.AdditiveBlending}));
+ scene.add(pts);stars.push(pts);
+}
+
+// petals: each petal = small stepped pixel shape
+const PN=220;
+const petals=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,.04,.14),new THREE.MeshStandardMaterial({roughness:.6,emissive:'#4a1030'}),PN);
+petals.frustumCulled=false;scene.add(petals);
+const P=[];
+for(let i=0;i<PN;i++){
+ P.push({x:(rnd()-.5)*14,y:-4.5+rnd()*12,z:(rnd()-.5)*14,v:.3+rnd()*.7,f:rnd()*6.28,r:1+rnd()*2,vx:0,vy:0,vz:0,s:.6+rnd()*.8});
+ petals.setColorAt(i,col.set(pick(['#ff5c8d','#ffb3cf','#d81e5b','#fff0f3','#c98cf0'])));
+}
+function movePetals(t,dt){
+ P.forEach((p,i)=>{
+  p.y+=(p.vy-p.v)*dt;
+  p.x+=(Math.sin(t*.8+p.f)*.6+p.vx)*dt;
+  p.z+=(Math.cos(t*.6+p.f)*.5+p.vz)*dt;
+  const damp=Math.exp(-1.4*dt);p.vx*=damp;p.vy*=damp;p.vz*=damp;
+  if(p.y<-4.5){p.y=7.5;p.x=(rnd()-.5)*14;p.z=(rnd()-.5)*14}
+  dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(t*p.r+p.f,p.f,Math.sin(t*p.r)*.9);
+  dummy.scale.setScalar(p.s);dummy.updateMatrix();petals.setMatrixAt(i,dummy.matrix);
+ });
+ dummy.rotation.set(0,0,0);
+ petals.instanceMatrix.needsUpdate=true;
+}
+
+let built=false,opened=false,start=0,time=0,last=performance.now();
+const spin=document.getElementById('spin'),love=document.getElementById('love');
+const label=()=>spin.textContent=controls.autoRotate?'إيقاف الدوران':'تشغيل الدوران';
+label();
+spin.onclick=()=>{controls.autoRotate=!controls.autoRotate;label()};
+document.getElementById('burst').onclick=()=>P.forEach(p=>{
+ p.x=(rnd()-.5)*2;p.y=2+rnd()*2;p.z=(rnd()-.5)*2;
+ const a=rnd()*6.283,s=2+rnd()*7;p.vx=Math.cos(a)*s;p.vz=Math.sin(a)*s;p.vy=2+rnd()*8;
+});
+document.getElementById('replay').onclick=()=>{start=time;built=false;love.classList.remove('show');note.classList.remove('show')};
+
+function resize(){
+ const w=stage.clientWidth,h=stage.clientHeight;
+ renderer.setSize(w,h);camera.aspect=w/h;
+ camera.fov=w/h<1?2*Math.atan(Math.tan(20*Math.PI/180)/Math.max(.55,w/h))*180/Math.PI:40;
+ camera.setViewOffset(w,h,0,-h*.11,w,h);
+}
+addEventListener('resize',resize);resize();
+// envelope
+const env=document.getElementById('env');
+env.onclick=()=>{
+ if(opened)return;
+ env.classList.add('open');
+ setTimeout(()=>{opened=true;start=still?time-99:time},800);
+};
+// messages inside the flowers (edit here)
+const messages=['بحبك يا أحلى حاجة حصلتلي في حياتي ❤️','الورد ده لأحلى وردة في حياتي 🌹','فاكر كل التفاصيل اللي بينا، وبحب وقتي معاكي 💕'];
+const note=document.getElementById('note');
+let hide,next=0;
+function say(i){
+ note.textContent=messages[i%messages.length];note.classList.add('show');
+ next=i+1;clearTimeout(hide);hide=setTimeout(()=>note.classList.remove('show'),6000);
+}
+note.onclick=()=>note.classList.remove('show');
+document.getElementById('msg').onclick=()=>say(next);
+const hit=new THREE.SphereGeometry(.9,10,8),unseen=new THREE.MeshBasicMaterial({visible:false});
+const targets=heads.map((h,i)=>{const m=new THREE.Mesh(hit,unseen);m.position.copy(h[1]);m.userData.i=i;bouquet.add(m);return m});
+const ray=new THREE.Raycaster(),at=new THREE.Vector2(),el=renderer.domElement;
+let down;
+el.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+el.addEventListener('pointerup',e=>{
+ if(!built||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8)return;
+ const r=el.getBoundingClientRect();
+ at.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ ray.setFromCamera(at,camera);
+ const h=ray.intersectObjects(targets)[0];
+ if(h)say(h.object.userData.i);
+});
+
+renderer.setAnimationLoop(now=>{
+ const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;time+=dt;
+ if(!built){built=assemble(opened?time-start:0);if(built)love.classList.add('show')}
+ movePetals(time,still?0:dt);
+ if(!still){stars.forEach((s,i)=>s.rotation.y+=dt*.01*(i+1));bouquet.position.y=Math.sin(time*.9)*.06}
+ controls.update();renderer.render(scene,camera);
+});
+</script>
+</body>
+</html>
